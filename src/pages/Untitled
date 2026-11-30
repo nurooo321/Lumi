@@ -1,1 +1,0 @@
-const { signIn, signUp } = useAuth()
