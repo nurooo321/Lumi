@@ -1,145 +1,201 @@
+
 import type { ReactNode } from 'react'
-import { Card } from '../components/ui/Card'
+import type { MascotGender, MascotOutfit } from '../domain/types'
 import { MascotStage } from '../features/mascot/MascotStage'
-import { BAGS, GLASSES, HAIR, HATS, SPECIES, TOPS, type WardrobeItem } from '../features/mascot/catalog'
-import type { MascotOutfit } from '../domain/types'
-import { cn } from '../lib/cn'
+import {
+  getWardrobe,
+  type WardrobeItem,
+} from '../features/mascot/catalog'
 import { usePlanner } from '../store/PlannerContext'
 
 export function WardrobePage() {
   const { state, updateMascot } = usePlanner()
-  const { mascot } = state
+  const mascot = state.mascot
+  const wardrobe = getWardrobe(mascot.gender)
 
-  function setOutfit(patch: Partial<MascotOutfit>) {
-    updateMascot({ ...mascot, outfit: { ...mascot.outfit, ...patch } })
+  const changeGender = (gender: MascotGender) => {
+    updateMascot({
+      ...mascot,
+      gender,
+      outfit: {
+        top: '',
+        hat: '',
+        hair: '',
+        glasses: '',
+        bag: '',
+      },
+    })
+  }
+
+  const setOutfit = (patch: Partial<MascotOutfit>) => {
+    updateMascot({
+      ...mascot,
+      outfit: {
+        ...mascot.outfit,
+        ...patch,
+      },
+    })
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-sm text-muted">Kişisel karakter</p>
-        <h1 className="font-display text-3xl font-bold">Gardırop</h1>
-      </header>
+    <div className="mx-auto max-w-6xl space-y-8 pb-10">
+      <div>
+        <h1 className="text-2xl font-bold text-[#51443F]">
+          Karakterini Giydir
+        </h1>
+        <p className="mt-1 text-sm text-[#9B8B83]">
+          Lumi karakterini dilediğin gibi oluştur.
+        </p>
+      </div>
 
-      <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
-        <Card className="flex flex-col items-center lg:sticky lg:top-8">
-          <MascotStage mascot={mascot} size="lg" />
-          <p className="font-display text-lg font-semibold">Lumi</p>
-          <p className="text-sm text-muted">Seçtiklerin kaydedilir.</p>
-        </Card>
+      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+        <div className="h-fit rounded-3xl border border-[#F0E5DF] bg-[#FFF9F5] p-6">
+          <div className="flex justify-center">
+            <MascotStage mascot={mascot} size="lg" />
+          </div>
+
+          <div className="mt-6 text-center">
+            <h2 className="font-semibold text-[#51443F]">Karakterim</h2>
+            <p className="mt-1 text-xs text-[#A7978F]">
+              Değişikliklerin otomatik kaydedilir.
+            </p>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => changeGender('girl')}
+              className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
+                mascot.gender === 'girl'
+                  ? 'border-[#E9AFC1] bg-[#FCEAF0] text-[#B86F89]'
+                  : 'border-[#F0E5DF] bg-white text-[#8D7D75]'
+              }`}
+            >
+              🎀 Kız
+            </button>
+
+            <button
+              type="button"
+              onClick={() => changeGender('boy')}
+              className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
+                mascot.gender === 'boy'
+                  ? 'border-[#A9C9E8] bg-[#EAF3FC] text-[#668DB6]'
+                  : 'border-[#F0E5DF] bg-white text-[#8D7D75]'
+              }`}
+            >
+              💙 Erkek
+            </button>
+          </div>
+        </div>
 
         <div className="space-y-5">
-          <Section title="Karakter">
-            <div className="grid grid-cols-3 gap-3">
-              {SPECIES.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => updateMascot({ ...mascot, species: item.id })}
-                  className={cn(
-                    'rounded-2xl bg-cream px-3 py-4 text-sm font-semibold',
-                    mascot.species === item.id && 'ring-2 ring-rose bg-blush/50',
-                  )}
-                >
-                  <MascotStage
-                    mascot={{ species: item.id, outfit: mascot.outfit }}
-                    size="sm"
-                    className="mx-auto"
-                  />
-                  {item.label}
-                </button>
-              ))}
-            </div>
+          <Section title="👕 Kıyafetler">
+            <ItemGrid
+              items={wardrobe.tops}
+              selected={mascot.outfit.top}
+              onSelect={(id) => setOutfit({ top: id })}
+            />
           </Section>
 
-          <ItemGrid
-            title="Kıyafet"
-            items={TOPS}
-            selected={mascot.outfit.top}
-            slot="top"
-            onSelect={(id) => setOutfit({ top: id })}
-          />
-          <ItemGrid
-            title="Şapka"
-            items={HATS}
-            selected={mascot.outfit.hat}
-            slot="hat"
-            onSelect={(id) => setOutfit({ hat: id })}
-          />
-          <ItemGrid
-            title="Toka ve saç"
-            items={HAIR}
-            selected={mascot.outfit.hair}
-            slot="hair"
-            onSelect={(id) => setOutfit({ hair: id })}
-          />
-          <ItemGrid
-            title="Gözlük"
-            items={GLASSES}
-            selected={mascot.outfit.glasses}
-            slot="glasses"
-            onSelect={(id) => setOutfit({ glasses: id })}
-          />
-          <ItemGrid
-            title="Çanta"
-            items={BAGS}
-            selected={mascot.outfit.bag}
-            slot="bag"
-            onSelect={(id) => setOutfit({ bag: id })}
-          />
+          {mascot.gender === 'boy' && (
+            <Section title="🎩 Şapkalar">
+              <ItemGrid
+                items={wardrobe.hats}
+                selected={mascot.outfit.hat}
+                onSelect={(id) => setOutfit({ hat: id })}
+              />
+            </Section>
+          )}
+
+          {mascot.gender === 'girl' && (
+            <Section title="🎀 Saç Aksesuarları">
+              <ItemGrid
+                items={wardrobe.hair}
+                selected={mascot.outfit.hair}
+                onSelect={(id) => setOutfit({ hair: id })}
+              />
+            </Section>
+          )}
+
+          <Section title="👓 Gözlükler">
+            <ItemGrid
+              items={wardrobe.glasses}
+              selected={mascot.outfit.glasses}
+              onSelect={(id) => setOutfit({ glasses: id })}
+            />
+          </Section>
+
+          <Section title="🎒 Çantalar">
+            <ItemGrid
+              items={wardrobe.bags}
+              selected={mascot.outfit.bag}
+              onSelect={(id) => setOutfit({ bag: id })}
+            />
+          </Section>
         </div>
       </div>
     </div>
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+interface SectionProps {
+  title: string
+  children: ReactNode
+}
+
+function Section({ title, children }: SectionProps) {
   return (
-    <Card>
-      <h2 className="mb-3 font-display text-lg font-semibold">{title}</h2>
+    <section className="rounded-3xl border border-[#F0E5DF] bg-white p-5">
+      <h2 className="mb-4 font-semibold text-[#51443F]">{title}</h2>
       {children}
-    </Card>
+    </section>
   )
 }
 
-function ItemGrid({
-  title,
-  items,
-  selected,
-  slot,
-  onSelect,
-}: {
-  title: string
+interface ItemGridProps {
   items: WardrobeItem[]
   selected: string
-  slot: keyof MascotOutfit
   onSelect: (id: string) => void
-}) {
-  const { state } = usePlanner()
+}
+
+function ItemGrid({ items, selected, onSelect }: ItemGridProps) {
   return (
-    <Section title={title}>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {items.map((item) => (
-          <button
-            key={item.slot + (item.id || 'none')}
-            type="button"
-            onClick={() => onSelect(item.id)}
-            className={cn(
-              'flex flex-col items-center rounded-2xl bg-cream px-2 py-3 text-sm font-semibold text-ink',
-              selected === item.id && 'bg-blush/70 ring-2 ring-rose',
-            )}
-          >
-            <MascotStage
-              mascot={{
-                ...state.mascot,
-                outfit: { ...state.mascot.outfit, [slot]: item.id },
-              }}
-              size="sm"
-            />
-            {item.label}
-          </button>
-        ))}
-      </div>
-    </Section>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {items.map((item) => (
+        <WardrobeOption
+          key={`${item.slot}-${item.id || 'none'}`}
+          item={item}
+          selected={selected === item.id}
+          onClick={() => onSelect(item.id)}
+        />
+      ))}
+    </div>
+  )
+}
+
+interface WardrobeOptionProps {
+  item: WardrobeItem
+  selected: boolean
+  onClick: () => void
+}
+
+function WardrobeOption({
+  item,
+  selected,
+  onClick,
+}: WardrobeOptionProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-2xl border px-4 py-4 text-sm transition ${
+        selected
+          ? 'border-[#DDA6B8] bg-[#FDF0F4] font-semibold text-[#A85F78]'
+          : 'border-[#F0E5DF] bg-[#FFFCFA] text-[#76665F] hover:border-[#E5C4CF]'
+      }`}
+    >
+      {item.id === '' ? 'Yok' : item.label}
+      {selected && <span className="ml-2">✓</span>}
+    </button>
   )
 }

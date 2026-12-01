@@ -80,6 +80,7 @@ export async function loadPlannerData(userId: string): Promise<PlannerState | nu
     mascot: mascotResult.data
       ? {
           species: mascotResult.data.species,
+          gender: mascotResult.data.gender === 'boy' ? 'boy' : 'girl',
           outfit: mascotResult.data.outfit,
         }
       : defaultState.mascot,
@@ -141,6 +142,7 @@ export async function savePlannerData(userId: string, state: PlannerState) {
     supabase.from('mascot_settings').upsert({
       user_id: userId,
       species: state.mascot.species,
+      gender: state.mascot.gender,
       outfit: state.mascot.outfit,
     }),
     supabase.from('user_preferences').upsert({

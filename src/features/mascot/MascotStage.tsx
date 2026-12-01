@@ -1,5 +1,5 @@
+
 import type { Mascot } from '../../domain/types'
-import { BODY_COLORS, EAR_INNER } from './catalog'
 
 interface MascotStageProps {
   mascot: Mascot
@@ -7,209 +7,211 @@ interface MascotStageProps {
   className?: string
 }
 
-const SIZES = { sm: 120, md: 200, lg: 280 }
+const SIZES = {
+  sm: 120,
+  md: 200,
+  lg: 280,
+}
 
-export function MascotStage({ mascot, size = 'md', className }: MascotStageProps) {
-  const px = SIZES[size]
-  const { species, outfit } = mascot
-  const body = BODY_COLORS[species]
-  const inner = EAR_INNER[species]
+const COLORS: Record<string, { main: string; shade: string; light: string }> = {
+  'hoodie-pink': { main: '#F29BB5', shade: '#D87596', light: '#FFC4D5' },
+  'tee-mint': { main: '#A9DCCB', shade: '#72B9A2', light: '#D5F2E7' },
+  'overall-lilac': { main: '#BDA7E8', shade: '#9279C5', light: '#E1D5FA' },
+  'dress-rose': { main: '#F4AFC3', shade: '#D77E9D', light: '#FFE0E9' },
+  'sweater-sky': { main: '#9CC8ED', shade: '#669BCB', light: '#D8ECFF' },
+  'hoodie-blue': { main: '#82B8E8', shade: '#5689BD', light: '#C5E1FA' },
+}
+
+function Outfit({ type }: { type: string }) {
+  const c = COLORS[type]
+  if (!c) return null
+
+  const dress = type === 'dress-rose'
 
   return (
-    <svg
-      viewBox="0 0 200 240"
-      width={px}
-      height={px * 1.2}
-      className={className}
-      role="img"
-      aria-label="Lumi karakteri"
-    >
-      <ellipse cx="100" cy="214" rx="42" ry="10" fill="#EADFD4" opacity="0.9" />
+    <svg viewBox="0 0 1254 1254" className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true">
+      <g stroke="#421C1B" strokeWidth="10" strokeLinejoin="round" strokeLinecap="round">
+        <path
+          d="M505 765 Q625 795 750 765 L790 970 Q785 1040 750 1060 L500 1060 Q465 1040 460 970 Z"
+          fill={c.main}
+        />
+        <path d="M535 770 Q625 830 715 770" fill="none" stroke={c.shade} strokeWidth="15" />
 
-      {species === 'cat' ? (
-        <path d="M148 150 C175 155 168 200 150 198 C142 197 140 186 144 170" fill={body} />
-      ) : null}
+        {(type === 'hoodie-pink' || type === 'hoodie-blue') && (
+          <>
+            <path d="M545 780 Q625 850 705 780 Q690 850 625 865 Q560 850 545 780Z" fill={c.light} />
+            <path d="M595 850 L595 910 M655 850 L655 910" fill="none" stroke="#FFF4EE" strokeWidth="12" />
+          </>
+        )}
 
-      {species === 'cat' && (
-        <>
-          <path d="M52 70 L40 22 L82 52 Z" fill={body} />
-          <path d="M148 70 L160 22 L118 52 Z" fill={body} />
-          <path d="M54 62 L46 32 L76 54 Z" fill={inner} opacity="0.7" />
-          <path d="M146 62 L154 32 L124 54 Z" fill={inner} opacity="0.7" />
-        </>
-      )}
-      {species === 'rabbit' && (
-        <>
-          <path d="M70 70 C62 8 88 4 90 68" fill={body} />
-          <path d="M130 70 C138 8 112 4 110 68" fill={body} />
-          <path d="M72 62 C68 22 84 18 86 64" fill={inner} opacity="0.8" />
-          <path d="M128 62 C132 22 116 18 114 64" fill={inner} opacity="0.8" />
-        </>
-      )}
-      {species === 'bear' && (
-        <>
-          <circle cx="58" cy="58" r="18" fill={body} />
-          <circle cx="142" cy="58" r="18" fill={body} />
-          <circle cx="58" cy="58" r="10" fill={inner} opacity="0.55" />
-          <circle cx="142" cy="58" r="10" fill={inner} opacity="0.55" />
-        </>
-      )}
+        {type === 'overall-lilac' && (
+          <>
+            <path d="M535 770 L555 950 M715 770 L695 950" fill="none" stroke={c.light} strokeWidth="27" />
+            <circle cx="535" cy="790" r="12" fill="#FFF1D8" />
+            <circle cx="715" cy="790" r="12" fill="#FFF1D8" />
+          </>
+        )}
 
-      <ellipse cx="100" cy="148" rx="54" ry="58" fill={body} />
-      <circle cx="100" cy="82" r="48" fill={body} />
+        {dress && (
+          <>
+            <path d="M470 890 Q625 950 780 890 L850 1040 Q625 1135 400 1040 Z" fill={c.main} />
+            <path d="M415 1035 Q625 1110 835 1035" fill="none" stroke={c.light} strokeWidth="17" />
+            <path d="M625 900 L580 875 L585 925 Z M625 900 L670 875 L665 925 Z" fill={c.light} />
+            <circle cx="625" cy="900" r="13" fill="#FFF0F4" />
+          </>
+        )}
 
-      <TopLayer id={outfit.top} />
-
-      <ellipse cx="82" cy="92" rx="8" ry="5" fill="#F4C4D0" opacity="0.9" />
-      <ellipse cx="118" cy="92" rx="8" ry="5" fill="#F4C4D0" opacity="0.9" />
-      <circle cx="84" cy="82" r="4.2" fill="#4A3F4A" />
-      <circle cx="116" cy="82" r="4.2" fill="#4A3F4A" />
-      <circle cx="85.4" cy="80.6" r="1.3" fill="#FFFCFA" />
-      <circle cx="117.4" cy="80.6" r="1.3" fill="#FFFCFA" />
-      <ellipse cx="100" cy="96" rx="4.5" ry="3" fill="#E891A8" />
-      <path d="M92 104 Q100 110 108 104" fill="none" stroke="#4A3F4A" strokeWidth="1.6" strokeLinecap="round" />
-
-      <BagLayer id={outfit.bag} />
-      <GlassesLayer id={outfit.glasses} />
-      <HairLayer id={outfit.hair} hat={outfit.hat} />
-      <HatLayer id={outfit.hat} />
+        {!dress && (
+          <path d="M480 1025 Q625 1065 770 1025" fill="none" stroke={c.shade} strokeWidth="16" />
+        )}
+      </g>
     </svg>
   )
 }
 
-function TopLayer({ id }: { id: string }) {
-  if (id === 'hoodie-pink') {
-    return (
-      <>
-        <path d="M56 128 C56 112 76 118 100 118 C124 118 144 112 144 128 L140 188 C140 198 120 204 100 204 C80 204 60 198 60 188 Z" fill="#E8A0B4" />
-        <path d="M88 118 L100 138 L112 118" fill="#F4C4D0" />
-        <path d="M70 128 C62 150 66 168 72 168" fill="none" stroke="#F7E6EE" strokeWidth="3" strokeLinecap="round" />
-      </>
-    )
-  }
-  if (id === 'tee-mint') {
-    return (
-      <path d="M62 126 C70 118 84 122 100 122 C116 122 130 118 138 126 L134 176 C130 184 112 186 100 186 C88 186 70 184 66 176 Z" fill="#C8E6D4" />
-    )
-  }
-  if (id === 'overall-lilac') {
-    return (
-      <>
-        <path d="M68 148 L70 190 C78 200 122 200 130 190 L132 148 Z" fill="#D5C6EA" />
-        <path d="M78 122 L78 152" stroke="#D5C6EA" strokeWidth="8" strokeLinecap="round" />
-        <path d="M122 122 L122 152" stroke="#D5C6EA" strokeWidth="8" strokeLinecap="round" />
-        <circle cx="100" cy="158" r="4" fill="#FBF7F2" />
-      </>
-    )
-  }
-  if (id === 'dress-rose') {
-    return (
-      <path d="M72 128 C84 122 116 122 128 128 L146 196 C120 186 80 186 54 196 Z" fill="#E891A8" />
-    )
-  }
-  if (id === 'sweater-sky') {
-    return (
-      <>
-        <path d="M54 130 C58 116 78 122 100 122 C122 122 142 116 146 130 L142 182 C130 192 70 192 58 182 Z" fill="#C5DDF0" />
-        <path d="M70 146 H130" stroke="#FFFCFA" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
-      </>
-    )
-  }
-  return null
+function Hat({ type }: { type: string }) {
+  if (!type) return null
+
+  return (
+    <svg viewBox="0 0 1254 1254" className="absolute inset-0 h-full w-full pointer-events-none">
+      {type === 'beanie' && (
+        <>
+          <path d="M390 365 Q390 120 627 120 Q864 120 864 365 Z" fill="#EFA6C2" stroke="#B96F91" strokeWidth="14" />
+          <path d="M385 345 Q627 390 869 345 L869 405 Q627 450 385 405 Z" fill="#F7C4D7" stroke="#B96F91" strokeWidth="12" />
+          <circle cx="627" cy="115" r="38" fill="#F7C4D7" />
+        </>
+      )}
+
+      {type === 'sunhat' && (
+        <>
+          <path d="M300 340 Q627 270 954 340 L1030 390 Q627 455 224 390 Z" fill="#F2D18B" stroke="#B99A5E" strokeWidth="14" />
+          <path d="M420 340 Q420 155 627 155 Q834 155 834 340 Z" fill="#F7DDA5" stroke="#B99A5E" strokeWidth="14" />
+          <path d="M420 300 Q627 335 834 300" fill="none" stroke="#E58FAE" strokeWidth="30" />
+        </>
+      )}
+
+      {type === 'crown' && (
+        <>
+          <path d="M390 350 L420 170 L535 280 L627 120 L719 280 L834 170 L864 350 Z" fill="#F5D36F" stroke="#C49B35" strokeWidth="16" strokeLinejoin="round" />
+          <path d="M390 350 H864 V410 H390 Z" fill="#F5D36F" stroke="#C49B35" strokeWidth="14" />
+          <circle cx="627" cy="365" r="25" fill="#E88FAF" />
+        </>
+      )}
+    </svg>
+  )
 }
 
-function HatLayer({ id }: { id: string }) {
-  if (id === 'beanie') {
-    return (
-      <>
-        <path d="M58 70 C62 34 138 34 142 70 Z" fill="#C5DDF0" />
-        <ellipse cx="100" cy="70" rx="44" ry="8" fill="#A9C9E0" />
-        <circle cx="100" cy="32" r="8" fill="#F4C4D0" />
-      </>
-    )
-  }
-  if (id === 'sunhat') {
-    return (
-      <>
-        <ellipse cx="100" cy="58" rx="62" ry="10" fill="#F3D9A4" />
-        <path d="M70 56 C76 28 124 28 130 56 Z" fill="#E8C4B8" />
-      </>
-    )
-  }
-  if (id === 'crown') {
-    return (
-      <path d="M64 58 L76 38 L90 54 L100 32 L110 54 L124 38 L136 58 Z" fill="#F3D9A4" stroke="#E8C07A" strokeWidth="2" />
-    )
-  }
-  return null
+function Glasses({ type }: { type: string }) {
+  if (!type) return null
+
+  return (
+    <svg viewBox="0 0 1254 1254" className="absolute inset-0 h-full w-full pointer-events-none">
+      {type === 'round' && (
+        <g fill="rgba(255,255,255,0.12)" stroke="#654B43" strokeWidth="12" strokeLinejoin="round">
+          <circle cx="490" cy="490" r="105" />
+          <circle cx="764" cy="490" r="105" />
+          <path d="M595 485 Q627 465 659 485" fill="none" />
+          <path d="M385 470 L330 445 M869 470 L924 445" fill="none" />
+        </g>
+      )}
+
+      {type === 'cateye' && (
+        <g fill="rgba(255,255,255,0.12)" stroke="#654B43" strokeWidth="12" strokeLinejoin="round">
+          <path d="M365 465 Q465 405 575 465 Q565 575 470 585 Q380 575 365 465 Z" />
+          <path d="M679 465 Q789 405 889 465 Q874 575 784 585 Q689 575 679 465 Z" />
+          <path d="M575 475 Q627 450 679 475" fill="none" />
+          <path d="M365 465 L320 405 M889 465 L934 405" fill="none" />
+        </g>
+      )}
+    </svg>
+  )
 }
 
-function HairLayer({ id, hat }: { id: string; hat: string }) {
-  if (id === 'bow') {
-    return (
-      <g transform={hat ? 'translate(28 18)' : 'translate(34 8)'}>
-        <ellipse cx="0" cy="0" rx="12" ry="9" fill="#E891A8" />
-        <ellipse cx="22" cy="0" rx="12" ry="9" fill="#E891A8" />
-        <circle cx="11" cy="0" r="5" fill="#F4C4D0" />
-      </g>
-    )
-  }
-  if (id === 'flower') {
-    return (
-      <g transform={hat ? 'translate(148 62)' : 'translate(146 48)'}>
-        <circle cx="0" cy="-8" r="7" fill="#F4C4D0" />
-        <circle cx="7" cy="4" r="7" fill="#D5C6EA" />
-        <circle cx="-7" cy="4" r="7" fill="#C8E6D4" />
-        <circle cx="0" cy="0" r="4" fill="#F3D9A4" />
-      </g>
-    )
-  }
-  if (id === 'clips') {
-    return (
-      <>
-        <rect x="58" y={hat ? 66 : 52} width="14" height="6" rx="3" fill="#C5DDF0" transform="rotate(-24 65 55)" />
-        <rect x="128" y={hat ? 66 : 52} width="14" height="6" rx="3" fill="#D5C6EA" transform="rotate(24 135 55)" />
-      </>
-    )
-  }
-  return null
+function Bag({ type }: { type: string }) {
+  if (!type) return null
+
+  return (
+    <svg viewBox="0 0 1254 1254" className="absolute inset-0 h-full w-full pointer-events-none">
+      {type === 'tote' && (
+        <g transform="translate(0 100)" stroke="#765044" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round">
+          <path
+            d="M825 790 L825 700 Q825 610 900 610 Q975 610 975 700 L975 790"
+            fill="none"
+            strokeWidth="22"
+          />
+          <path
+            d="M805 765 Q900 740 995 765 L1015 1010 Q900 1050 785 1010 Z"
+            fill="#F2B7C9"
+          />
+          <path d="M825 835 L975 835" fill="none" stroke="#D77E9D" strokeWidth="9" />
+          <path d="M900 875 L920 895 L900 915 L880 895 Z" fill="#FFF0F4" stroke="none" />
+        </g>
+      )}
+
+      {type === 'backpack' && (
+       <g transform="translate(0 100)" stroke="#654B43" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round">
+          <path
+            d="M810 770 Q770 820 790 965 M990 770 Q1030 820 1010 965"
+            fill="none"
+            strokeWidth="25"
+          />
+          <path
+            d="M810 755 Q810 620 900 620 Q990 620 990 755 L1020 990 Q900 1040 780 990 Z"
+            fill="#9CC8ED"
+          />
+          <path
+            d="M835 835 Q900 810 965 835 L980 960 Q900 990 820 960 Z"
+            fill="#D8ECFF"
+          />
+          <path d="M860 750 Q900 700 940 750" fill="none" stroke="#669BCB" strokeWidth="12" />
+          <circle cx="900" cy="890" r="13" fill="#669BCB" />
+        </g>
+      )}
+    </svg>
+  )
 }
 
-function GlassesLayer({ id }: { id: string }) {
-  if (id === 'round') {
-    return (
-      <>
-        <circle cx="84" cy="82" r="12" fill="none" stroke="#4A3F4A" strokeWidth="3" />
-        <circle cx="116" cy="82" r="12" fill="none" stroke="#4A3F4A" strokeWidth="3" />
-        <path d="M96 82 H104" stroke="#4A3F4A" strokeWidth="3" />
-      </>
-    )
-  }
-  if (id === 'cateye') {
-    return (
-      <>
-        <path d="M70 78 Q84 70 96 82 Q84 92 70 84 Z" fill="none" stroke="#4A3F4A" strokeWidth="2.6" />
-        <path d="M104 82 Q116 70 130 78 Q130 84 116 92 Q104 88 104 82 Z" fill="none" stroke="#4A3F4A" strokeWidth="2.6" />
-        <path d="M96 82 H104" stroke="#4A3F4A" strokeWidth="2.4" />
-      </>
-    )
-  }
-  return null
-}
+export function MascotStage({
+  mascot,
+  size = 'md',
+  className = '',
+}: MascotStageProps) {
+  const px = SIZES[size]
+  const gender = mascot.gender === 'boy' ? 'boy' : 'girl'
 
-function BagLayer({ id }: { id: string }) {
-  if (id === 'tote') {
-    return (
-      <>
-        <path d="M128 150 C150 148 158 170 148 186 C140 194 128 188 126 176 Z" fill="#E8C4B8" />
-        <path d="M132 152 C142 138 154 146 150 160" fill="none" stroke="#D4A89A" strokeWidth="3" />
-      </>
-    )
-  }
-  if (id === 'backpack') {
-    return (
-      <path d="M78 150 C70 148 62 158 64 176 C68 190 92 192 96 178 C98 164 90 152 78 150 Z" fill="#C5DDF0" />
-    )
-  }
-  return null
+  const baseImage =
+    gender === 'boy'
+      ? '/mascot/base/boy-base.png'
+      : '/mascot/base/girl-base.png'
+
+  return (
+    <div
+      className={`relative flex shrink-0 items-center justify-center ${className}`}
+      style={{ width: px, height: px }}
+    >
+      <img
+        src={baseImage}
+        alt="Lumi karakteri"
+        className="absolute inset-0 h-full w-full object-contain"
+        draggable={false}
+      />
+
+      <Outfit type={mascot.outfit.top} />
+
+      {gender === 'boy' && <Hat type={mascot.outfit.hat} />}
+
+      <Glasses type={mascot.outfit.glasses} />
+
+      {gender === 'girl' && mascot.outfit.hair && (
+        <img
+          src={`/mascot/accessories/girl/${mascot.outfit.hair}.png`}
+          alt=""
+          className="absolute inset-0 h-full w-full object-contain pointer-events-none"
+          draggable={false}
+        />
+      )}
+
+      <Bag type={mascot.outfit.bag} />
+    </div>
+  )
 }

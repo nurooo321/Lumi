@@ -1,4 +1,5 @@
-import type { MascotSpecies } from '../../domain/types'
+
+import type { MascotSpecies, MascotGender } from '../../domain/types'
 
 export interface WardrobeItem {
   id: string
@@ -6,46 +7,67 @@ export interface WardrobeItem {
   slot: 'top' | 'hat' | 'hair' | 'glasses' | 'bag'
 }
 
-export const SPECIES: { id: MascotSpecies; label: string }[] = [
-  { id: 'cat', label: 'Kedi' },
-  { id: 'rabbit', label: 'Tavşan' },
-  { id: 'bear', label: 'Ayıcık' },
+export const GIRL_TOPS: WardrobeItem[] = [
+  { id: '', label: 'Yok', slot: 'top' },
+  { id: 'hoodie-pink', label: 'Pembe Hoodie', slot: 'top' },
+  { id: 'tee-mint', label: 'Mint Tişört', slot: 'top' },
+  { id: 'overall-lilac', label: 'Lila Salopet', slot: 'top' },
+  { id: 'dress-rose', label: 'Pembe Elbise', slot: 'top' },
+  { id: 'sweater-sky', label: 'Mavi Kazak', slot: 'top' },
 ]
 
-export const TOPS: WardrobeItem[] = [
-  { id: '', label: 'Sade', slot: 'top' },
-  { id: 'hoodie-pink', label: 'Pembe hoodie', slot: 'top' },
-  { id: 'tee-mint', label: 'Mint tişört', slot: 'top' },
-  { id: 'overall-lilac', label: 'Lila salopet', slot: 'top' },
-  { id: 'dress-rose', label: 'Gül elbise', slot: 'top' },
-  { id: 'sweater-sky', label: 'Gökyüzü kazak', slot: 'top' },
+export const BOY_TOPS: WardrobeItem[] = [
+  { id: '', label: 'Yok', slot: 'top' },
+  { id: 'hoodie-blue', label: 'Mavi Hoodie', slot: 'top' },
+  { id: 'tee-mint', label: 'Mint Tişört', slot: 'top' },
+  { id: 'overall-lilac', label: 'Lila Salopet', slot: 'top' },
+  { id: 'sweater-sky', label: 'Mavi Kazak', slot: 'top' },
 ]
 
 export const HATS: WardrobeItem[] = [
   { id: '', label: 'Yok', slot: 'hat' },
   { id: 'beanie', label: 'Bere', slot: 'hat' },
-  { id: 'sunhat', label: 'Güneş şapkası', slot: 'hat' },
+  { id: 'sunhat', label: 'Güneş Şapkası', slot: 'hat' },
   { id: 'crown', label: 'Taç', slot: 'hat' },
 ]
 
-export const HAIR: WardrobeItem[] = [
+export const GIRL_HAIR: WardrobeItem[] = [
   { id: '', label: 'Yok', slot: 'hair' },
   { id: 'bow', label: 'Fiyonk', slot: 'hair' },
   { id: 'flower', label: 'Çiçek', slot: 'hair' },
   { id: 'clips', label: 'Tokalar', slot: 'hair' },
 ]
 
+export const BOY_HAIR: WardrobeItem[] = [
+  { id: '', label: 'Yok', slot: 'hair' },
+]
+
 export const GLASSES: WardrobeItem[] = [
   { id: '', label: 'Yok', slot: 'glasses' },
-  { id: 'round', label: 'Yuvarlak gözlük', slot: 'glasses' },
-  { id: 'cateye', label: 'Kedi gözü', slot: 'glasses' },
+  { id: 'round', label: 'Yuvarlak Gözlük', slot: 'glasses' },
+  { id: 'cateye', label: 'Kedi Gözü Gözlük', slot: 'glasses' },
 ]
 
 export const BAGS: WardrobeItem[] = [
   { id: '', label: 'Yok', slot: 'bag' },
-  { id: 'tote', label: 'Çanta', slot: 'bag' },
-  { id: 'backpack', label: 'Sırt çantası', slot: 'bag' },
+  { id: 'tote', label: 'El Çantası', slot: 'bag' },
+  { id: 'backpack', label: 'Sırt Çantası', slot: 'bag' },
 ]
+
+export function getWardrobe(gender: MascotGender) {
+  const isBoy = gender === 'boy'
+
+  return {
+    tops: isBoy ? BOY_TOPS : GIRL_TOPS,
+    hats: isBoy ? HATS : [],
+    hair: isBoy ? BOY_HAIR : GIRL_HAIR,
+    glasses: GLASSES,
+    bags: BAGS,
+  }
+}
+
+export const TOPS = GIRL_TOPS
+export const HAIR = GIRL_HAIR
 
 export const BODY_COLORS: Record<MascotSpecies, string> = {
   cat: '#F4D4C4',

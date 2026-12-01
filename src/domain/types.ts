@@ -1,5 +1,7 @@
+
 export type TaskStatus = 'open' | 'done'
 export type MascotSpecies = 'cat' | 'rabbit' | 'bear'
+export type MascotGender = 'girl' | 'boy'
 export type ThemeId = 'cream'
 
 export interface Category {
@@ -46,6 +48,7 @@ export interface MascotOutfit {
 
 export interface Mascot {
   species: MascotSpecies
+  gender: MascotGender
   outfit: MascotOutfit
 }
 
