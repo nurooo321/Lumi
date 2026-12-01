@@ -7,6 +7,8 @@ interface MascotStageProps {
   className?: string
 }
 
+const BASE = import.meta.env.BASE_URL
+
 const SIZES = {
   sm: 120,
   md: 200,
@@ -134,35 +136,18 @@ function Bag({ type }: { type: string }) {
     <svg viewBox="0 0 1254 1254" className="absolute inset-0 h-full w-full pointer-events-none">
       {type === 'tote' && (
         <g transform="translate(0 100)" stroke="#765044" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round">
-          <path
-            d="M825 790 L825 700 Q825 610 900 610 Q975 610 975 700 L975 790"
-            fill="none"
-            strokeWidth="22"
-          />
-          <path
-            d="M805 765 Q900 740 995 765 L1015 1010 Q900 1050 785 1010 Z"
-            fill="#F2B7C9"
-          />
+          <path d="M825 790 L825 700 Q825 610 900 610 Q975 610 975 700 L975 790" fill="none" strokeWidth="22" />
+          <path d="M805 765 Q900 740 995 765 L1015 1010 Q900 1050 785 1010 Z" fill="#F2B7C9" />
           <path d="M825 835 L975 835" fill="none" stroke="#D77E9D" strokeWidth="9" />
           <path d="M900 875 L920 895 L900 915 L880 895 Z" fill="#FFF0F4" stroke="none" />
         </g>
       )}
 
       {type === 'backpack' && (
-       <g transform="translate(0 100)" stroke="#654B43" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round">
-          <path
-            d="M810 770 Q770 820 790 965 M990 770 Q1030 820 1010 965"
-            fill="none"
-            strokeWidth="25"
-          />
-          <path
-            d="M810 755 Q810 620 900 620 Q990 620 990 755 L1020 990 Q900 1040 780 990 Z"
-            fill="#9CC8ED"
-          />
-          <path
-            d="M835 835 Q900 810 965 835 L980 960 Q900 990 820 960 Z"
-            fill="#D8ECFF"
-          />
+        <g transform="translate(0 100)" stroke="#654B43" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round">
+          <path d="M810 770 Q770 820 790 965 M990 770 Q1030 820 1010 965" fill="none" strokeWidth="25" />
+          <path d="M810 755 Q810 620 900 620 Q990 620 990 755 L1020 990 Q900 1040 780 990 Z" fill="#9CC8ED" />
+          <path d="M835 835 Q900 810 965 835 L980 960 Q900 990 820 960 Z" fill="#D8ECFF" />
           <path d="M860 750 Q900 700 940 750" fill="none" stroke="#669BCB" strokeWidth="12" />
           <circle cx="900" cy="890" r="13" fill="#669BCB" />
         </g>
@@ -179,10 +164,7 @@ export function MascotStage({
   const px = SIZES[size]
   const gender = mascot.gender === 'boy' ? 'boy' : 'girl'
 
-  const baseImage =
-    gender === 'boy'
-      ? '/mascot/base/boy-base.png'
-      : '/mascot/base/girl-base.png'
+  const baseImage = `${BASE}mascot/base/${gender}-base.png`
 
   return (
     <div
@@ -204,10 +186,13 @@ export function MascotStage({
 
       {gender === 'girl' && mascot.outfit.hair && (
         <img
-          src={`/mascot/accessories/girl/${mascot.outfit.hair}.png`}
+          src={`${BASE}mascot/accessories/girl/${mascot.outfit.hair}.png`}
           alt=""
           className="absolute inset-0 h-full w-full object-contain pointer-events-none"
           draggable={false}
+          onError={(event) => {
+            event.currentTarget.style.display = 'none'
+          }}
         />
       )}
 
