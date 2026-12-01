@@ -73,11 +73,20 @@ export function TaskFormModal({ open, onClose, categories, initial, onSubmit }: 
           <Field label="Saat" type="time" value={dueTime} onChange={(e) => setDueTime(e.target.value)} />
         </div>
         <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
+        {categories
+  .filter(
+    (category, index, self) =>
+      self.findIndex(
+        (item) =>
+          item.name.trim().toLocaleLowerCase('tr-TR') ===
+          category.name.trim().toLocaleLowerCase('tr-TR')
+      ) === index
+  )
+  .map((category) => (
+    <option key={category.id} value={category.id}>
+      {category.name}
+    </option>
+  ))}
         </SelectField>
         <Field
           label="Bağlantı (isteğe bağlı)"

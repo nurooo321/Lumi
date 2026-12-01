@@ -29,7 +29,7 @@ export function AppLayout() {
               Lumi
             </p>
             <p className="mt-1 text-xs text-muted">
-              senin yumuşak köşen
+              Kişisel ajandan
             </p>
           </div>
 
@@ -65,7 +65,7 @@ export function AppLayout() {
                 Lumi
               </p>
               <p className="mt-0.5 text-xs text-muted">
-                senin yumuşak köşen ♡
+                kişisel ajandan ♡
               </p>
             </div>
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blush/50 text-xl">
