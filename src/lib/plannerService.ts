@@ -1,6 +1,6 @@
 
 import { supabase } from './supabase'
-import type { PlannerState } from '../domain/types'
+import type { Habit, HabitCompletion, IsoWeekday, PlannerState } from '../domain/types'
 
 export async function loadPlannerData(userId: string): Promise<PlannerState | null> {
   const [
@@ -94,6 +94,8 @@ export async function loadPlannerData(userId: string): Promise<PlannerState | nu
           },
         }
       : defaultState.settings,
+    habits: [],
+    habitCompletions: [],
   }
 }
 
@@ -177,5 +179,136 @@ export async function savePlannerData(userId: string, state: PlannerState) {
       .in('id', deletedNoteIds)
 
     if (deleteError) throw deleteError
+  }
+}
+
+function asWeekdays(value: unknown): IsoWeekday[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .map((day) => Number(day))
+    .filter((day): day is IsoWeekday => day >= 1 && day <= 7)
+}
+
+export async function loadHabitData(userId: string): Promise<{
+  habits: Habit[]
+  habitCompletions: HabitCompletion[]
+}> {
+  const [habitsResult, completionsResult] = await Promise.all([
+    supabase.from('habits').select('*').eq('user_id', userId),
+    supabase.from('habit_completions').select('*').eq('user_id', userId),
+  ])
+
+  if (habitsResult.error) throw habitsResult.error
+  if (completionsResult.error) throw completionsResult.error
+
+  const habits: Habit[] = (habitsResult.data ?? []).map((item) => ({
+    id: item.id,
+    name: item.name,
+    emoji: item.emoji || '✨',
+    color: item.color,
+    description: item.description ?? '',
+    frequency: item.frequency === 'weekly' ? 'weekly' : 'daily',
+    weekdays: asWeekdays(item.weekdays),
+    startDate: item.start_date,
+    createdAt: item.created_at,
+    updatedAt: item.updated_at,
+  }))
+
+  const habitCompletions: HabitCompletion[] = (completionsResult.data ?? []).map((item) => ({
+    id: item.id,
+    habitId: item.habit_id,
+    date: item.completed_on,
+    createdAt: item.created_at,
+  }))
+
+  return { habits, habitCompletions }
+}
+
+export async function saveHabitData(
+  userId: string,
+  state: Pick<PlannerState, 'habits' | 'habitCompletions'>,
+) {
+  if (state.habits.length > 0) {
+    const { error } = await supabase.from('habits').upsert(
+      state.habits.map((item) => ({
+        id: item.id,
+        user_id: userId,
+        name: item.name,
+        emoji: item.emoji,
+        color: item.color,
+        description: item.description,
+        frequency: item.frequency,
+        weekdays: item.weekdays,
+        start_date: item.startDate,
+        created_at: item.createdAt,
+        updated_at: item.updatedAt,
+      })),
+    )
+    if (error) throw error
+  }
+
+  const { data: existingHabits, error: habitsFetchError } = await supabase
+    .from('habits')
+    .select('id')
+    .eq('user_id', userId)
+
+  if (habitsFetchError) throw habitsFetchError
+
+  const currentHabitIds = new Set(state.habits.map((habit) => habit.id))
+  const deletedHabitIds = (existingHabits ?? [])
+    .filter((habit) => !currentHabitIds.has(habit.id))
+    .map((habit) => habit.id)
+
+  if (deletedHabitIds.length > 0) {
+    const { error } = await supabase
+      .from('habits')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', deletedHabitIds)
+    if (error) throw error
+  }
+
+  const seenDates = new Set<string>()
+  const completions = state.habitCompletions.filter((item) => {
+    if (!currentHabitIds.has(item.habitId)) return false
+    const key = `${item.habitId}:${item.date}`
+    if (seenDates.has(key)) return false
+    seenDates.add(key)
+    return true
+  })
+
+  const { data: existingCompletions, error: completionsFetchError } = await supabase
+    .from('habit_completions')
+    .select('id')
+    .eq('user_id', userId)
+
+  if (completionsFetchError) throw completionsFetchError
+
+  const currentCompletionIds = new Set(completions.map((item) => item.id))
+  const deletedCompletionIds = (existingCompletions ?? [])
+    .filter((item) => !currentCompletionIds.has(item.id))
+    .map((item) => item.id)
+
+  if (deletedCompletionIds.length > 0) {
+    const { error } = await supabase
+      .from('habit_completions')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', deletedCompletionIds)
+    if (error) throw error
+  }
+
+  if (completions.length > 0) {
+    const { error } = await supabase.from('habit_completions').upsert(
+      completions.map((item) => ({
+        id: item.id,
+        user_id: userId,
+        habit_id: item.habitId,
+        completed_on: item.date,
+        created_at: item.createdAt,
+      })),
+      { onConflict: 'id' },
+    )
+    if (error) throw error
   }
 }

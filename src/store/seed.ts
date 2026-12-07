@@ -118,6 +118,9 @@ export function createSeedState(): PlannerState {
       },
     ],
 
+    habits: [],
+    habitCompletions: [],
+
     mascot: {
       species: 'cat',
       gender: 'girl',

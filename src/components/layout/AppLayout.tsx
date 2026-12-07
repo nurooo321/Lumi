@@ -2,6 +2,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import {
   CalendarDays,
+  Flame,
   Home,
   NotebookPen,
   Settings,
@@ -13,6 +14,7 @@ const NAV = [
   { to: '/', label: 'Ana sayfa', mobileLabel: 'Ana sayfa', icon: Home },
   { to: '/takvim', label: 'Takvim', mobileLabel: 'Takvim', icon: CalendarDays },
   { to: '/notlar', label: 'Notlar', mobileLabel: 'Notlar', icon: NotebookPen },
+  { to: '/aliskanliklar', label: 'Alışkanlıklar', mobileLabel: 'Seri', icon: Flame },
   { to: '/gardırop', label: 'Gardırop', mobileLabel: 'Gardırop', icon: Shirt },
   { to: '/ayarlar', label: 'Ayarlar', mobileLabel: 'Ayarlar', icon: Settings },
 ]

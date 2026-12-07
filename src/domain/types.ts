@@ -78,11 +78,38 @@ export interface Settings {
   visibleCards: Record<DashboardCardId, boolean>
 }
 
+export type HabitFrequency = 'daily' | 'weekly'
+
+/** ISO haftanın günü: 1 = Pazartesi … 7 = Pazar */
+export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+export interface Habit {
+  id: string
+  name: string
+  emoji: string
+  color: string
+  description: string
+  frequency: HabitFrequency
+  weekdays: IsoWeekday[]
+  startDate: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface HabitCompletion {
+  id: string
+  habitId: string
+  date: string
+  createdAt: string
+}
+
 export interface PlannerState {
   version: 1
   categories: Category[]
   tasks: Task[]
   notes: Note[]
+  habits: Habit[]
+  habitCompletions: HabitCompletion[]
   mascot: Mascot
   settings: Settings
 }

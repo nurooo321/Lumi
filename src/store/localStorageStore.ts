@@ -33,6 +33,8 @@ export const localStorageStore: PlannerStore = {
 
       return {
         ...parsed,
+        habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+        habitCompletions: Array.isArray(parsed.habitCompletions) ? parsed.habitCompletions : [],
         mascot: {
           ...parsed.mascot,
           gender: parsed.mascot.gender === 'boy' ? 'boy' : 'girl',

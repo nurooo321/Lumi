@@ -5,6 +5,8 @@ import { AppLayout } from './components/layout/AppLayout'
 import { CalendarPage } from './pages/CalendarPage'
 import { CategoryDetailPage } from './pages/CategoryDetailPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { HabitDetailPage } from './pages/HabitDetailPage'
+import { HabitsPage } from './pages/HabitsPage'
 import { NotesPage } from './pages/NotesPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { WardrobePage } from './pages/WardrobePage'
@@ -31,6 +33,8 @@ export default function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/takvim" element={<CalendarPage />} />
         <Route path="/notlar" element={<NotesPage />} />
+        <Route path="/aliskanliklar" element={<HabitsPage />} />
+        <Route path="/aliskanliklar/:id" element={<HabitDetailPage />} />
         <Route path="/gardırop" element={<WardrobePage />} />
         <Route path="/gardrop" element={<WardrobePage />} />
         <Route path="/ayarlar" element={<SettingsPage />} />

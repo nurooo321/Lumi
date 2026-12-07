@@ -15,6 +15,7 @@ import { useAuth } from '../auth/AuthContext'
 import { createId, nowIso } from '../domain/ids'
 import type {
   Category,
+  Habit,
   Mascot,
   Note,
   PlannerState,
@@ -22,7 +23,9 @@ import type {
   Task,
 } from '../domain/types'
 import { localStorageStore } from './localStorageStore'
-import { loadPlannerData, savePlannerData } from '../lib/plannerService'
+import { isScheduled } from '../lib/streaks'
+import { todayIso } from '../lib/dates'
+import { loadHabitData, loadPlannerData, saveHabitData, savePlannerData } from '../lib/plannerService'
 import { createSeedState } from './seed'
 
 type Action =
@@ -39,6 +42,11 @@ type Action =
   | { type: 'delete-note'; id: string }
   | { type: 'update-mascot'; mascot: Mascot }
   | { type: 'update-settings'; patch: Partial<Settings> }
+  | { type: 'add-habit'; habit: Habit }
+  | { type: 'update-habit'; id: string; patch: Partial<Habit> }
+  | { type: 'delete-habit'; id: string }
+  | { type: 'complete-habit'; id: string; completionId: string; date: string }
+  | { type: 'undo-habit-today'; id: string; date: string }
 
 function reducer(state: PlannerState, action: Action): PlannerState {
   const stamp = nowIso()
@@ -140,6 +148,53 @@ function reducer(state: PlannerState, action: Action): PlannerState {
         settings: { ...state.settings, ...action.patch },
       }
 
+    case 'add-habit':
+      return { ...state, habits: [...state.habits, action.habit] }
+
+    case 'update-habit':
+      return {
+        ...state,
+        habits: state.habits.map((habit) =>
+          habit.id === action.id ? { ...habit, ...action.patch, updatedAt: stamp } : habit,
+        ),
+      }
+
+    case 'delete-habit':
+      return {
+        ...state,
+        habits: state.habits.filter((habit) => habit.id !== action.id),
+        habitCompletions: state.habitCompletions.filter((item) => item.habitId !== action.id),
+      }
+
+    case 'complete-habit': {
+      const habit = state.habits.find((item) => item.id === action.id)
+      if (!habit || !isScheduled(habit, action.date)) return state
+      const already = state.habitCompletions.some(
+        (item) => item.habitId === action.id && item.date === action.date,
+      )
+      if (already) return state
+      return {
+        ...state,
+        habitCompletions: [
+          ...state.habitCompletions,
+          {
+            id: action.completionId,
+            habitId: action.id,
+            date: action.date,
+            createdAt: stamp,
+          },
+        ],
+      }
+    }
+
+    case 'undo-habit-today':
+      return {
+        ...state,
+        habitCompletions: state.habitCompletions.filter(
+          (item) => !(item.habitId === action.id && item.date === action.date),
+        ),
+      }
+
     default:
       return state
   }
@@ -163,6 +218,12 @@ interface PlannerContextValue {
   deleteNote: (id: string) => void
   updateMascot: (mascot: Mascot) => void
   updateSettings: (patch: Partial<Settings>) => void
+  addHabit: (input: Omit<Habit, 'id' | 'createdAt' | 'updatedAt'>) => void
+  updateHabit: (id: string, patch: Partial<Habit>) => void
+  deleteHabit: (id: string) => void
+  completeHabitToday: (id: string) => void
+  undoHabitToday: (id: string) => void
+  habitError: string | null
 }
 
 const PlannerContext = createContext<PlannerContextValue | null>(null)
@@ -174,6 +235,8 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial)
   const [ready, setReady] = useState(false)
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
+  const [habitsReady, setHabitsReady] = useState(false)
+  const [habitError, setHabitError] = useState<string | null>(null)
 
   const activeUserId = useRef<string | null>(null)
 
@@ -185,6 +248,8 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     async function loadData() {
       setReady(false)
       setLoadedUserId(null)
+      setHabitsReady(false)
+      setHabitError(null)
 
       if (!user) {
         activeUserId.current = null
@@ -193,6 +258,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           state: localStorageStore.load(),
         })
         setLoadedUserId(null)
+        setHabitsReady(false)
         setReady(true)
         return
       }
@@ -202,10 +268,34 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       try {
         const cloudState = await loadPlannerData(user.id)
 
+        let habitBundle: Pick<PlannerState, 'habits' | 'habitCompletions'> = {
+          habits: [],
+          habitCompletions: [],
+        }
+        let habitsOk = false
+        try {
+          habitBundle = await loadHabitData(user.id)
+          habitsOk = true
+        } catch (habitLoadError) {
+          console.error('Alışkanlıklar yüklenemedi:', habitLoadError)
+          if (!cancelled) {
+            setHabitError(
+              habitLoadError instanceof Error
+                ? habitLoadError.message
+                : 'Alışkanlıklar yüklenemedi',
+            )
+          }
+        }
+
         if (cancelled) return
 
+        const withHabits = (base: PlannerState): PlannerState =>
+          habitsOk
+            ? { ...base, habits: habitBundle.habits, habitCompletions: habitBundle.habitCompletions }
+            : base
+
         if (cloudState) {
-          dispatch({ type: 'hydrate', state: cloudState })
+          dispatch({ type: 'hydrate', state: withHabits(cloudState) })
         } else {
           const migrationKey = `lumi.migrated.${user.id}`
           const alreadyMigrated = localStorage.getItem(migrationKey)
@@ -214,17 +304,20 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
             const emptyCloudState = createSeedState()
             emptyCloudState.tasks = []
             emptyCloudState.notes = []
-            dispatch({ type: 'hydrate', state: emptyCloudState })
-            await savePlannerData(user.id, emptyCloudState)
+            const next = withHabits(emptyCloudState)
+            dispatch({ type: 'hydrate', state: next })
+            await savePlannerData(user.id, next)
           } else {
             const firstState = localStorageStore.load()
-            dispatch({ type: 'hydrate', state: firstState })
-            await savePlannerData(user.id, firstState)
+            const next = withHabits(firstState)
+            dispatch({ type: 'hydrate', state: next })
+            await savePlannerData(user.id, next)
             localStorage.setItem(migrationKey, 'true')
           }
         }
 
         if (cancelled) return
+        setHabitsReady(habitsOk)
         setLoadedUserId(user.id)
         setReady(true)
       } catch (error) {
@@ -251,10 +344,15 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       void savePlannerData(user.id, state).catch((error) => {
         console.error('Lumi buluta kaydedilemedi:', error)
       })
+      if (habitsReady) {
+        void saveHabitData(user.id, state).catch((error) => {
+          console.error('Alışkanlıklar kaydedilemedi:', error)
+        })
+      }
     } else {
       localStorageStore.save(state)
     }
-  }, [state, user?.id, ready, loadedUserId])
+  }, [state, user?.id, ready, loadedUserId, habitsReady])
 
   const addCategory = useCallback(
     (input: Pick<Category, 'name' | 'color' | 'icon'>) => {
@@ -351,6 +449,40 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'update-settings', patch })
   }, [])
 
+  const addHabit = useCallback((input: Omit<Habit, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const stamp = nowIso()
+    dispatch({
+      type: 'add-habit',
+      habit: {
+        ...input,
+        id: createId(),
+        createdAt: stamp,
+        updatedAt: stamp,
+      },
+    })
+  }, [])
+
+  const updateHabit = useCallback((id: string, patch: Partial<Habit>) => {
+    dispatch({ type: 'update-habit', id, patch })
+  }, [])
+
+  const deleteHabit = useCallback((id: string) => {
+    dispatch({ type: 'delete-habit', id })
+  }, [])
+
+  const completeHabitToday = useCallback((id: string) => {
+    dispatch({
+      type: 'complete-habit',
+      id,
+      completionId: createId(),
+      date: todayIso(),
+    })
+  }, [])
+
+  const undoHabitToday = useCallback((id: string) => {
+    dispatch({ type: 'undo-habit-today', id, date: todayIso() })
+  }, [])
+
   const value = useMemo(
     () => ({
       state,
@@ -366,6 +498,12 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       deleteNote,
       updateMascot,
       updateSettings,
+      addHabit,
+      updateHabit,
+      deleteHabit,
+      completeHabitToday,
+      undoHabitToday,
+      habitError,
     }),
     [
       state,
@@ -381,6 +519,12 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       deleteNote,
       updateMascot,
       updateSettings,
+      addHabit,
+      updateHabit,
+      deleteHabit,
+      completeHabitToday,
+      undoHabitToday,
+      habitError,
     ],
   )
 
