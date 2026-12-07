@@ -155,4 +155,27 @@ export async function savePlannerData(userId: string, state: PlannerState) {
 
   const error = results.find((result) => result.error)?.error
   if (error) throw error
+
+  // Supabase'de olup uygulama durumunda bulunmayan notları sil.
+  const { data: existingNotes, error: fetchError } = await supabase
+    .from('notes')
+    .select('id')
+    .eq('user_id', userId)
+
+  if (fetchError) throw fetchError
+
+  const currentNoteIds = new Set(state.notes.map((note) => note.id))
+  const deletedNoteIds = (existingNotes ?? [])
+    .filter((note) => !currentNoteIds.has(note.id))
+    .map((note) => note.id)
+
+  if (deletedNoteIds.length > 0) {
+    const { error: deleteError } = await supabase
+      .from('notes')
+      .delete()
+      .eq('user_id', userId)
+      .in('id', deletedNoteIds)
+
+    if (deleteError) throw deleteError
+  }
 }

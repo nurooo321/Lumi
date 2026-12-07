@@ -173,6 +173,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const initial = useRef(localStorageStore.load()).current
   const [state, dispatch] = useReducer(reducer, initial)
   const [ready, setReady] = useState(false)
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
 
   const activeUserId = useRef<string | null>(null)
 
@@ -183,6 +184,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
 
     async function loadData() {
       setReady(false)
+      setLoadedUserId(null)
 
       if (!user) {
         activeUserId.current = null
@@ -190,6 +192,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           type: 'hydrate',
           state: localStorageStore.load(),
         })
+        setLoadedUserId(null)
         setReady(true)
         return
       }
@@ -205,28 +208,30 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           dispatch({ type: 'hydrate', state: cloudState })
         } else {
           const migrationKey = `lumi.migrated.${user.id}`
-        
+          const alreadyMigrated = localStorage.getItem(migrationKey)
 
-          const firstState = localStorageStore.load()
-
-          dispatch({ type: 'hydrate', state: firstState })
-
-          await savePlannerData(user.id, firstState)
-
-          if (cancelled) return
-
-          localStorage.setItem(migrationKey, 'true')
+          if (alreadyMigrated) {
+            const emptyCloudState = createSeedState()
+            emptyCloudState.tasks = []
+            emptyCloudState.notes = []
+            dispatch({ type: 'hydrate', state: emptyCloudState })
+            await savePlannerData(user.id, emptyCloudState)
+          } else {
+            const firstState = localStorageStore.load()
+            dispatch({ type: 'hydrate', state: firstState })
+            await savePlannerData(user.id, firstState)
+            localStorage.setItem(migrationKey, 'true')
+          }
         }
+
+        if (cancelled) return
+        setLoadedUserId(user.id)
+        setReady(true)
       } catch (error) {
         console.error('Lumi verileri yüklenemedi:', error)
-
         if (!cancelled) {
-          dispatch({ type: 'hydrate', state: createSeedState() })
+          setReady(false)
         }
-      }
-
-      if (!cancelled) {
-        setReady(true)
       }
     }
 
@@ -241,7 +246,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     if (!ready) return
 
     if (user) {
-      if (activeUserId.current !== user.id) return
+      if (activeUserId.current !== user.id || loadedUserId !== user.id) return
 
       void savePlannerData(user.id, state).catch((error) => {
         console.error('Lumi buluta kaydedilemedi:', error)
@@ -249,12 +254,11 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     } else {
       localStorageStore.save(state)
     }
-  }, [state, user?.id, ready])
+  }, [state, user?.id, ready, loadedUserId])
 
   const addCategory = useCallback(
     (input: Pick<Category, 'name' | 'color' | 'icon'>) => {
       const stamp = nowIso()
-
       dispatch({
         type: 'add-category',
         category: {
@@ -288,7 +292,6 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       },
     ) => {
       const stamp = nowIso()
-
       dispatch({
         type: 'add-task',
         task: {
@@ -319,7 +322,6 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const addNote = useCallback(
     (input: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => {
       const stamp = nowIso()
-
       dispatch({
         type: 'add-note',
         note: {
