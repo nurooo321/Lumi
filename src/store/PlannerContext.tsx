@@ -205,11 +205,9 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
           dispatch({ type: 'hydrate', state: cloudState })
         } else {
           const migrationKey = `lumi.migrated.${user.id}`
-          const alreadyMigrated = localStorage.getItem(migrationKey)
+        
 
-          const firstState = alreadyMigrated
-            ? createSeedState()
-            : localStorageStore.load()
+          const firstState = localStorageStore.load()
 
           dispatch({ type: 'hydrate', state: firstState })
 
