@@ -1,17 +1,18 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Modal } from '../components/ui/Modal'
 import { CategoryFormModal } from '../features/categories/CategoryFormModal'
-import { CategoryTile } from '../features/categories/CategoryTile'
 import { MascotStage } from '../features/mascot/MascotStage'
 import { TaskFormModal } from '../features/tasks/TaskFormModal'
 import { TaskRow } from '../features/tasks/TaskRow'
 import { WeekPlanner } from '../features/tasks/WeekPlanner'
+import { AllTasksList } from '../features/tasks/AllTasksList'
+import { groupCategoriesByName } from '../lib/categories'
 import type { Task } from '../domain/types'
 import {
   formatDayAndWeekday,
@@ -39,7 +40,6 @@ export function DashboardPage() {
   const [editing, setEditing] = useState<Task | null>(null)
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [statusList, setStatusList] = useState<'missed' | 'in_progress' | null>(null)
-  const [showAllCategories, setShowAllCategories] = useState(false)
   const [quickTitle, setQuickTitle] = useState('')
   const [quickBody, setQuickBody] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
@@ -54,23 +54,11 @@ export function DashboardPage() {
     [state.categories],
   )
 
-  // Aynı isimli kategorileri dashboard görünümünde tekilleştir.
-  const uniqueCategories = useMemo(() => {
-    const seen = new Set<string>()
-
-    return state.categories.filter((category) => {
-      const normalizedName = category.name.trim().toLocaleLowerCase('tr-TR')
-
-      if (seen.has(normalizedName)) return false
-
-      seen.add(normalizedName)
-      return true
-    })
-  }, [state.categories])
-
-  const displayedCategories = showAllCategories
-    ? uniqueCategories
-    : uniqueCategories.slice(0, 5)
+  // Aynı isimli kategorileri tek çipte topla.
+  const categoryGroups = useMemo(
+    () => groupCategoriesByName(state.categories),
+    [state.categories],
+  )
 
   const today = todayIso()
   const visible = state.settings.visibleCards
@@ -221,70 +209,57 @@ export function DashboardPage() {
             </Card>
           ) : null}
 
-          {/* Kategoriler */}
+          {/* Tüm görevler */}
+          {visible.allTasks !== false ? (
+            <Card className="py-4">
+              <AllTasksList
+                tasks={state.tasks}
+                categoriesById={categoriesById}
+                onOpenTask={(task) => {
+                  setEditing(task)
+                  setTaskOpen(true)
+                }}
+              />
+            </Card>
+          ) : null}
+
+          {/* Kategoriler (kompakt) */}
           {visible.categories ? (
-            <Card>
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-lg font-semibold text-ink">
-                    Kategoriler
-                  </h2>
-                  <p className="mt-0.5 text-xs text-muted">
-                    İşlerini kolayca düzenle
-                  </p>
-                </div>
-
-                <Button
-                  variant="ghost"
-                  onClick={() => setCategoryOpen(true)}
-                >
-                  <Plus size={16} />
-                  Yeni
-                </Button>
-              </div>
-
-              {displayedCategories.length ? (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-                  {displayedCategories.map((category) => (
-                    <CategoryTile
-                      key={category.id}
-                      category={category}
-                      count={
-                        state.tasks.filter(
-                          (task) =>
-                            task.categoryId === category.id &&
-                            task.status !== 'done',
-                        ).length
-                      }
-                    />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  title="Henüz kategorin yok"
-                  hint="İlk kategorini oluşturarak başlayabilirsin."
-                />
-              )}
-
-              {uniqueCategories.length > 5 ? (
+            <Card className="py-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="font-display text-base font-semibold text-ink">Kategoriler</h2>
                 <button
                   type="button"
-                  onClick={() => setShowAllCategories((value) => !value)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-cream py-2.5 text-xs font-semibold text-muted transition hover:bg-cream-deep"
+                  onClick={() => setCategoryOpen(true)}
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-muted transition hover:bg-cream-deep"
                 >
-                  {showAllCategories ? (
-                    <>
-                      Daha az göster
-                      <ChevronUp size={15} />
-                    </>
-                  ) : (
-                    <>
-                      Tüm kategorileri göster ({uniqueCategories.length})
-                      <ChevronDown size={15} />
-                    </>
-                  )}
+                  <Plus size={14} />
+                  Yeni
                 </button>
-              ) : null}
+              </div>
+
+              {categoryGroups.length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {categoryGroups.map((group) => {
+                    const count = state.tasks.filter(
+                      (task) => group.ids.includes(task.categoryId) && task.status !== 'done',
+                    ).length
+                    return (
+                      <Link
+                        key={group.key}
+                        to={`/kategori/${group.primaryId}`}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-xs font-semibold text-ink ring-1 ring-line/70 transition hover:bg-cream-deep"
+                      >
+                        <span className="h-2 w-2 rounded-full" style={{ background: group.color }} />
+                        {group.name}
+                        {count ? <span className="text-muted">{count}</span> : null}
+                      </Link>
+                    )
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-muted">Henüz kategorin yok.</p>
+              )}
             </Card>
           ) : null}
         </div>

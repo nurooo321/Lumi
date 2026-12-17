@@ -140,6 +140,7 @@ export function createSeedState(): PlannerState {
         mascot: true,
         today: true,
         upcoming: true,
+        allTasks: true,
         completed: true,
         categories: true,
         quickNote: true,
