@@ -8,6 +8,7 @@ import { Card } from '../components/ui/Card'
 import { Field } from '../components/ui/Field'
 import { useAuth } from '../auth/AuthContext'
 import { useAppTheme, type AppTheme } from '../lib/theme'
+import { NotificationSettingsCard } from '../features/notifications/NotificationSettingsCard'
 import { usePlanner } from '../store/PlannerContext'
 
 const THEME_OPTIONS: {
@@ -148,7 +149,7 @@ export function SettingsPage() {
 
         <div className="grid grid-cols-2 gap-2">
           {DASHBOARD_CARDS.map((id) => {
-            const visible = state.settings.visibleCards[id]
+            const visible = state.settings.visibleCards[id] !== false
 
             return (
               <label
@@ -180,6 +181,8 @@ export function SettingsPage() {
           })}
         </div>
       </Card>
+
+      <NotificationSettingsCard />
 
       <Link to="/gardırop" className="block">
         <Card className="flex items-center gap-3 transition hover:bg-cream-deep">
