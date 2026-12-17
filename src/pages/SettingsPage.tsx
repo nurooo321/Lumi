@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
-import { LogOut, Palette, LayoutDashboard, UserRound } from 'lucide-react'
+import { ChevronRight, LogOut, Palette, LayoutDashboard, Shirt, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { DASHBOARD_CARDS, DASHBOARD_CARD_LABELS } from '../domain/types'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -179,6 +180,19 @@ export function SettingsPage() {
           })}
         </div>
       </Card>
+
+      <Link to="/gardırop" className="block">
+        <Card className="flex items-center gap-3 transition hover:bg-cream-deep">
+          <div className="rounded-xl bg-blush/50 p-2 text-ink">
+            <Shirt size={19} />
+          </div>
+          <div className="flex-1">
+            <h2 className="font-display text-lg font-semibold">Gardırop</h2>
+            <p className="text-xs text-muted">Lumi'nin görünüşünü değiştir.</p>
+          </div>
+          <ChevronRight size={18} className="text-muted" />
+        </Card>
+      </Link>
 
       <Card>
         <div className="flex items-center justify-between gap-4">

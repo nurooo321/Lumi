@@ -1,6 +1,7 @@
 
 import { NavLink, Outlet } from 'react-router-dom'
 import {
+  BookOpen,
   CalendarDays,
   Flame,
   Home,
@@ -10,12 +11,20 @@ import {
 } from 'lucide-react'
 import { cn } from '../../lib/cn'
 
-const NAV = [
+const NAV: {
+  to: string
+  label: string
+  mobileLabel: string
+  icon: typeof Home
+  desktopOnly?: boolean
+}[] = [
   { to: '/', label: 'Ana sayfa', mobileLabel: 'Ana sayfa', icon: Home },
   { to: '/takvim', label: 'Takvim', mobileLabel: 'Takvim', icon: CalendarDays },
   { to: '/notlar', label: 'Notlar', mobileLabel: 'Notlar', icon: NotebookPen },
   { to: '/aliskanliklar', label: 'Alışkanlıklar', mobileLabel: 'Seri', icon: Flame },
-  { to: '/gardırop', label: 'Gardırop', mobileLabel: 'Gardırop', icon: Shirt },
+  { to: '/kitaplik', label: 'Kitaplığım', mobileLabel: 'Kitaplık', icon: BookOpen },
+  // Telefonda alt menüye sığmadığı için Gardırop'a Ayarlar ve ana sayfadan ulaşılır.
+  { to: '/gardırop', label: 'Gardırop', mobileLabel: 'Gardırop', icon: Shirt, desktopOnly: true },
   { to: '/ayarlar', label: 'Ayarlar', mobileLabel: 'Ayarlar', icon: Settings },
 ]
 
@@ -82,7 +91,7 @@ export function AppLayout() {
       {/* Mobil alt menü */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(80,55,60,0.05)] backdrop-blur-lg md:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-around gap-0.5">
-          {NAV.map((item) => (
+          {NAV.filter((item) => !item.desktopOnly).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
