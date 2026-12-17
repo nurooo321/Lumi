@@ -11,6 +11,7 @@ import { NotesPage } from './pages/NotesPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { WardrobePage } from './pages/WardrobePage'
 import { AuthPage } from './pages/AuthPage'
+import { BooksPage } from './pages/BooksPage'
 
 export default function App() {
   const { user, loading } = useAuth()
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/notlar" element={<NotesPage />} />
         <Route path="/aliskanliklar" element={<HabitsPage />} />
         <Route path="/aliskanliklar/:id" element={<HabitDetailPage />} />
+        <Route path="/kitaplik" element={<BooksPage />} />
         <Route path="/gardırop" element={<WardrobePage />} />
         <Route path="/gardrop" element={<WardrobePage />} />
         <Route path="/ayarlar" element={<SettingsPage />} />
