@@ -27,7 +27,11 @@ export function CategoryDetailPage() {
 
   const tasks = useMemo(() => {
     return state.tasks
-      .filter((task) => task.categoryId === id && task.status === tab)
+      .filter(
+        (task) =>
+          task.categoryId === id &&
+          (tab === 'done' ? task.status === 'done' : task.status !== 'done'),
+      )
       .sort((a, b) => compareIsoDate(a.dueDate, b.dueDate) || a.dueTime.localeCompare(b.dueTime))
   }, [state.tasks, id, tab])
 

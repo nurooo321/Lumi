@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Category, Note } from '../../domain/types'
+import { groupCategoriesByName } from '../../lib/categories'
 import { isValidOptionalUrl } from '../../lib/url'
 import { Button } from '../../components/ui/Button'
 import { Field, SelectField, TextAreaField } from '../../components/ui/Field'
@@ -23,14 +24,21 @@ export function NoteFormModal({
   const [categoryId, setCategoryId] = useState('')
   const [url, setUrl] = useState('')
   const [errors, setErrors] = useState<{ title?: string; url?: string }>({})
+  const categoryGroups = groupCategoriesByName(categories)
 
   useEffect(() => {
     if (!open) return
     setTitle(initial?.title ?? '')
     setBody(initial?.body ?? '')
-    setCategoryId(initial?.categoryId ?? '')
+    // Not tekrar eden bir kategoriye bağlıysa, listedeki aynı isimli seçeneği seç.
+    const initialGroup = groupCategoriesByName(categories).find((group) =>
+      initial?.categoryId ? group.ids.includes(initial.categoryId) : false,
+    )
+    setCategoryId(initialGroup?.primaryId ?? '')
     setUrl(initial?.url ?? '')
     setErrors({})
+    // Form sadece açıldığında doldurulur; kategori listesi değişince yazılanlar silinmesin.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial])
 
   function handleSubmit(event: FormEvent) {
@@ -56,9 +64,9 @@ export function NoteFormModal({
         <TextAreaField label="İçerik" value={body} onChange={(e) => setBody(e.target.value)} className="min-h-36" />
         <SelectField label="Kategori" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">Kategori yok</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
+          {categoryGroups.map((group) => (
+            <option key={group.key} value={group.primaryId}>
+              {group.name}
             </option>
           ))}
         </SelectField>

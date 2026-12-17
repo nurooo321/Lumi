@@ -40,23 +40,23 @@ export function WardrobePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 pb-10">
       <div>
-        <h1 className="text-2xl font-bold text-[#51443F]">
+        <h1 className="text-2xl font-bold text-ink">
           Karakterini Giydir
         </h1>
-        <p className="mt-1 text-sm text-[#9B8B83]">
+        <p className="mt-1 text-sm text-muted">
           Lumi karakterini dilediğin gibi oluştur.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <div className="h-fit rounded-3xl border border-[#F0E5DF] bg-[#FFF9F5] p-6">
+        <div className="h-fit rounded-3xl border border-line bg-card p-6">
           <div className="flex justify-center">
             <MascotStage mascot={mascot} size="lg" />
           </div>
 
           <div className="mt-6 text-center">
-            <h2 className="font-semibold text-[#51443F]">Karakterim</h2>
-            <p className="mt-1 text-xs text-[#A7978F]">
+            <h2 className="font-semibold text-ink">Karakterim</h2>
+            <p className="mt-1 text-xs text-muted">
               Değişikliklerin otomatik kaydedilir.
             </p>
           </div>
@@ -67,8 +67,8 @@ export function WardrobePage() {
               onClick={() => changeGender('girl')}
               className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
                 mascot.gender === 'girl'
-                  ? 'border-[#E9AFC1] bg-[#FCEAF0] text-[#B86F89]'
-                  : 'border-[#F0E5DF] bg-white text-[#8D7D75]'
+                  ? 'border-rose bg-blush/40 text-accent'
+                  : 'border-line bg-card text-muted'
               }`}
             >
               🎀 Kız
@@ -79,8 +79,8 @@ export function WardrobePage() {
               onClick={() => changeGender('boy')}
               className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
                 mascot.gender === 'boy'
-                  ? 'border-[#A9C9E8] bg-[#EAF3FC] text-[#668DB6]'
-                  : 'border-[#F0E5DF] bg-white text-[#8D7D75]'
+                  ? 'border-sky bg-sky/40 text-ink'
+                  : 'border-line bg-card text-muted'
               }`}
             >
               💙 Erkek
@@ -145,8 +145,8 @@ interface SectionProps {
 
 function Section({ title, children }: SectionProps) {
   return (
-    <section className="rounded-3xl border border-[#F0E5DF] bg-white p-5">
-      <h2 className="mb-4 font-semibold text-[#51443F]">{title}</h2>
+    <section className="rounded-3xl border border-line bg-card p-5">
+      <h2 className="mb-4 font-semibold text-ink">{title}</h2>
       {children}
     </section>
   )
@@ -190,8 +190,8 @@ function WardrobeOption({
       onClick={onClick}
       className={`rounded-2xl border px-4 py-4 text-sm transition ${
         selected
-          ? 'border-[#DDA6B8] bg-[#FDF0F4] font-semibold text-[#A85F78]'
-          : 'border-[#F0E5DF] bg-[#FFFCFA] text-[#76665F] hover:border-[#E5C4CF]'
+          ? 'border-rose bg-blush/40 font-semibold text-accent'
+          : 'border-line bg-cream text-muted hover:border-rose'
       }`}
     >
       {item.id === '' ? 'Yok' : item.label}

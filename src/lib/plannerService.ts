@@ -1,5 +1,6 @@
 
 import { supabase } from './supabase'
+import { normalizeTaskStatus } from './taskStatus'
 import type { Habit, HabitCompletion, IsoWeekday, PlannerState } from '../domain/types'
 
 export async function loadPlannerData(userId: string): Promise<PlannerState | null> {
@@ -63,7 +64,7 @@ export async function loadPlannerData(userId: string): Promise<PlannerState | nu
       dueTime: item.due_time ?? '',
       categoryId: item.category_id ?? '',
       url: item.url ?? '',
-      status: item.status,
+      status: normalizeTaskStatus(item.status),
       completedAt: item.completed_at,
       createdAt: item.created_at,
       updatedAt: item.updated_at,

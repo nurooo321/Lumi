@@ -6,10 +6,38 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field } from '../components/ui/Field'
 import { useAuth } from '../auth/AuthContext'
+import { useAppTheme, type AppTheme } from '../lib/theme'
 import { usePlanner } from '../store/PlannerContext'
+
+const THEME_OPTIONS: {
+  id: AppTheme
+  label: string
+  hint: string
+  swatches: string[]
+}[] = [
+  {
+    id: 'cream',
+    label: 'Krem ve pastel',
+    hint: 'Lumi\'nin varsayılan sıcak teması',
+    swatches: ['#FBF7F2', '#F0E6E2', '#D9AEBB'],
+  },
+  {
+    id: 'light',
+    label: 'Açık',
+    hint: 'Beyaz arka plan',
+    swatches: ['#FFFFFF', '#F3F2F4', '#E891A8'],
+  },
+  {
+    id: 'dark',
+    label: 'Koyu',
+    hint: 'Siyah arka plan, göz yormaz',
+    swatches: ['#121113', '#242226', '#E27F9C'],
+  },
+]
 
 export function SettingsPage() {
   const { state, updateSettings } = usePlanner()
+  const { theme, setTheme } = useAppTheme()
   const { signOut } = useAuth()
   const [loggingOut, setLoggingOut] = useState(false)
   const [error, setError] = useState('')
@@ -66,19 +94,43 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-cream p-3">
-          <div className="flex gap-1">
-            <span className="h-8 w-8 rounded-xl bg-[#FBF7F2]" />
-            <span className="h-8 w-8 rounded-xl bg-[#F0E6E2]" />
-            <span className="h-8 w-8 rounded-xl bg-[#D9AEBB]" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold">Krem ve pastel</p>
-            <p className="text-xs text-muted">Şu an kullandığın tema</p>
-          </div>
-          <span className="ml-auto rounded-full bg-white px-3 py-1 text-xs font-semibold text-accent">
-            Aktif
-          </span>
+        <div className="space-y-2">
+          {THEME_OPTIONS.map((option) => {
+            const active = theme === option.id
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setTheme(option.id)}
+                aria-pressed={active}
+                className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
+                  active
+                    ? 'border-rose bg-blush/30'
+                    : 'border-line bg-cream hover:bg-cream-deep'
+                }`}
+              >
+                <div className="flex gap-1">
+                  {option.swatches.map((color) => (
+                    <span
+                      key={color}
+                      className="h-8 w-8 rounded-xl ring-1 ring-black/10"
+                      style={{ background: color }}
+                    />
+                  ))}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-ink">{option.label}</p>
+                  <p className="text-xs text-muted">{option.hint}</p>
+                </div>
+                {active ? (
+                  <span className="ml-auto rounded-full bg-card px-3 py-1 text-xs font-semibold text-accent">
+                    Aktif
+                  </span>
+                ) : null}
+              </button>
+            )
+          })}
         </div>
       </Card>
 

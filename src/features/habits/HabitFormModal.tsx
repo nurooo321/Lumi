@@ -166,7 +166,7 @@ export function HabitFormModal({
             onClick={() => setEmojiOpen((current) => !current)}
             className="flex w-full items-center gap-3 rounded-2xl border border-rose/20 bg-cream p-3 text-left transition hover:bg-blush/40"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-3xl shadow-sm">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-card text-3xl shadow-sm">
               {emoji}
             </span>
 
@@ -183,7 +183,7 @@ export function HabitFormModal({
           </button>
 
           {emojiOpen && (
-            <div className="overflow-hidden rounded-2xl border border-rose/20 bg-white p-3 shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-rose/20 bg-card p-3 shadow-sm">
               <div className="mb-3 flex gap-2 overflow-x-auto pb-2">
                 {EMOJI_CATEGORIES.map((category) => (
                   <button

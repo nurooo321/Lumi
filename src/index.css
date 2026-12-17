@@ -16,9 +16,42 @@
   --color-ink: #4a3f4a;
   --color-muted: #7a6d78;
   --color-line: #eadfd4;
+  --color-sun: #f8e3b4;
+  --color-danger: #f6c6c6;
 
   --shadow-card: 0 8px 24px rgba(74, 63, 74, 0.06);
   --shadow-soft: 0 4px 14px rgba(232, 145, 168, 0.12);
+}
+
+/* Açık tema: beyaz arka plan */
+:root[data-theme='light'] {
+  --color-cream: #ffffff;
+  --color-cream-deep: #f3f2f4;
+  --color-card: #ffffff;
+  --color-line: #e7e5ea;
+  --color-muted: #6f6a72;
+  --color-ink: #2f2a31;
+  --shadow-card: 0 6px 20px rgba(30, 25, 35, 0.06);
+}
+
+/* Koyu tema: siyah arka plan */
+:root[data-theme='dark'] {
+  --color-cream: #121113;
+  --color-cream-deep: #242226;
+  --color-card: #1b1a1d;
+  --color-line: #322f35;
+  --color-ink: #f3eef2;
+  --color-muted: #a59ca4;
+  --color-blush: #6b3d4c;
+  --color-rose: #e39ab0;
+  --color-accent: #e27f9c;
+  --color-lilac: #5d5078;
+  --color-sky: #3f5a73;
+  --color-mint: #6fae8b;
+  --color-sun: #6a5526;
+  --color-danger: #6e3636;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 html,
@@ -47,8 +80,8 @@ select {
 }
 
 ::selection {
-  background: #f4c4d0;
-  color: #4a3f4a;
+  background: var(--color-blush);
+  color: var(--color-ink);
 }
 
 ::-webkit-scrollbar {
@@ -57,6 +90,6 @@ select {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #e8d9ce;
+  background: var(--color-line);
   border-radius: 99px;
 }

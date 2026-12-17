@@ -109,7 +109,8 @@ function reducer(state: PlannerState, action: Action): PlannerState {
         tasks: state.tasks.map((task) => {
           if (task.id !== action.id) return task
 
-          const done = task.status === 'open'
+          // Tamamlanmışsa geri aç, değilse (başlanmadı veya devam ediyor) tamamla.
+          const done = task.status !== 'done'
 
           return {
             ...task,
@@ -213,6 +214,7 @@ interface PlannerContextValue {
   updateTask: (id: string, patch: Partial<Task>) => void
   deleteTask: (id: string) => void
   toggleTask: (id: string) => void
+  setTaskStatus: (id: string, status: Task['status']) => void
   addNote: (input: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => void
   updateNote: (id: string, patch: Partial<Note>) => void
   deleteNote: (id: string) => void
@@ -417,6 +419,17 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'toggle-task', id })
   }, [])
 
+  const setTaskStatus = useCallback((id: string, status: Task['status']) => {
+    dispatch({
+      type: 'update-task',
+      id,
+      patch: {
+        status,
+        completedAt: status === 'done' ? new Date().toISOString() : null,
+      },
+    })
+  }, [])
+
   const addNote = useCallback(
     (input: Omit<Note, 'id' | 'createdAt' | 'updatedAt'>) => {
       const stamp = nowIso()
@@ -493,6 +506,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       updateTask,
       deleteTask,
       toggleTask,
+      setTaskStatus,
       addNote,
       updateNote,
       deleteNote,
@@ -514,6 +528,7 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       updateTask,
       deleteTask,
       toggleTask,
+      setTaskStatus,
       addNote,
       updateNote,
       deleteNote,

@@ -5,6 +5,7 @@ import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { NoteFormModal } from '../features/notes/NoteFormModal'
 import type { Note } from '../domain/types'
+import { groupCategoriesByName } from '../lib/categories'
 import { formatPrettyDate } from '../lib/dates'
 import { usePlanner } from '../store/PlannerContext'
 
@@ -19,8 +20,22 @@ export function NotesPage() {
     [state.categories],
   )
 
+  // Aynı isimli kategorileri tek filtrede topla, sadece notu olanları göster.
+  const filterGroups = useMemo(() => {
+    const usedIds = new Set(state.notes.map((note) => note.categoryId))
+    return groupCategoriesByName(state.categories).filter((group) =>
+      group.ids.some((id) => usedIds.has(id)),
+    )
+  }, [state.categories, state.notes])
+
+  const activeGroup = filterGroups.find((group) => group.key === filter)
+
   const notes = state.notes
-    .filter((note) => (filter === 'all' ? true : note.categoryId === filter))
+    .filter((note) =>
+      filter === 'all' || !activeGroup
+        ? true
+        : note.categoryId !== null && activeGroup.ids.includes(note.categoryId),
+    )
     .slice()
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
@@ -43,13 +58,17 @@ export function NotesPage() {
       </header>
 
       <div className="flex gap-2 overflow-x-auto pb-1">
-        <FilterChip active={filter === 'all'} onClick={() => setFilter('all')} label="Tümü" />
-        {state.categories.map((category) => (
+        <FilterChip
+          active={filter === 'all' || !activeGroup}
+          onClick={() => setFilter('all')}
+          label="Tümü"
+        />
+        {filterGroups.map((group) => (
           <FilterChip
-            key={category.id}
-            active={filter === category.id}
-            onClick={() => setFilter(category.id)}
-            label={category.name}
+            key={group.key}
+            active={filter === group.key}
+            onClick={() => setFilter(group.key)}
+            label={group.name}
           />
         ))}
       </div>

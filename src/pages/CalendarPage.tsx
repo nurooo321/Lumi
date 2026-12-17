@@ -51,7 +51,8 @@ export function CalendarPage() {
   }, [state.tasks])
 
   const selectedTasks = (tasksByDate.get(selected) ?? []).slice().sort((a, b) => {
-    if (a.status !== b.status) return a.status === 'open' ? -1 : 1
+    // Tamamlananlar en alta.
+    if ((a.status === 'done') !== (b.status === 'done')) return a.status === 'done' ? 1 : -1
     return a.dueTime.localeCompare(b.dueTime)
   })
 

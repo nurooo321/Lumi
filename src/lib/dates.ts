@@ -9,6 +9,10 @@ export function formatLongDate(date = new Date()) {
   return format(date, 'd MMMM yyyy, EEEE', { locale: tr })
 }
 
+export function formatDayAndWeekday(date = new Date()) {
+  return format(date, 'd MMMM, EEEE', { locale: tr })
+}
+
 export function formatWeekday(date = new Date()) {
   return format(date, 'EEEE', { locale: tr })
 }
