@@ -1,5 +1,5 @@
 
-export type TaskStatus = 'open' | 'done'
+export type TaskStatus = 'open' | 'in_progress' | 'done'
 export type MascotSpecies = 'cat' | 'rabbit' | 'bear'
 export type MascotGender = 'girl' | 'boy'
 export type ThemeId = 'cream'
@@ -66,8 +66,8 @@ export type DashboardCardId = (typeof DASHBOARD_CARDS)[number]
 export const DASHBOARD_CARD_LABELS: Record<DashboardCardId, string> = {
   mascot: 'Karakter',
   today: 'Bugünün görevleri',
-  upcoming: 'Yaklaşan görevler',
-  completed: 'Tamamlanan özeti',
+  upcoming: 'Haftalık çizelge',
+  completed: 'Görev durumu özeti',
   categories: 'Kategoriler',
   quickNote: 'Hızlı not',
 }

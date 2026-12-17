@@ -27,7 +27,7 @@ export function Modal({ open, title, onClose, children, wide }: ModalProps) {
       <button
         type="button"
         aria-label="Kapat"
-        className="absolute inset-0 bg-ink/20 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/25 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div

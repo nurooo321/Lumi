@@ -20,7 +20,7 @@ export function CategoryTile({
         className="grid h-10 w-10 place-items-center rounded-2xl"
         style={{ background: `${category.color}66` }}
       >
-        <Icon size={18} color="#4A3F4A" />
+        <Icon size={18} className="text-ink" />
       </span>
       <div>
         <p className="font-display text-sm font-semibold text-ink">{category.name}</p>

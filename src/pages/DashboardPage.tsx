@@ -1,23 +1,26 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
+import { Modal } from '../components/ui/Modal'
 import { CategoryFormModal } from '../features/categories/CategoryFormModal'
 import { CategoryTile } from '../features/categories/CategoryTile'
 import { MascotStage } from '../features/mascot/MascotStage'
 import { TaskFormModal } from '../features/tasks/TaskFormModal'
 import { TaskRow } from '../features/tasks/TaskRow'
+import { WeekPlanner } from '../features/tasks/WeekPlanner'
 import type { Task } from '../domain/types'
 import {
-  compareIsoDate,
+  formatDayAndWeekday,
   formatLongDate,
   formatTimeNow,
   greetingForHour,
   todayIso,
 } from '../lib/dates'
+import { getTaskDisplayStatus } from '../lib/taskStatus'
 import { usePlanner } from '../store/PlannerContext'
 
 export function DashboardPage() {
@@ -35,6 +38,7 @@ export function DashboardPage() {
   const [taskOpen, setTaskOpen] = useState(false)
   const [editing, setEditing] = useState<Task | null>(null)
   const [categoryOpen, setCategoryOpen] = useState(false)
+  const [statusList, setStatusList] = useState<'missed' | 'in_progress' | null>(null)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const [quickTitle, setQuickTitle] = useState('')
   const [quickBody, setQuickBody] = useState('')
@@ -73,18 +77,28 @@ export function DashboardPage() {
   const name = state.settings.displayName.trim()
   const greeting = `${greetingForHour(now.getHours())}${name ? `, ${name}` : ''}`
 
+  // Bugünün bitmemiş görevleri; devam edenler en üstte.
   const todayTasks = state.tasks
-    .filter((task) => task.dueDate === today && task.status === 'open')
-    .sort((a, b) => a.dueTime.localeCompare(b.dueTime))
+    .filter((task) => task.dueDate === today && task.status !== 'done')
+    .sort((a, b) => {
+      if ((a.status === 'in_progress') !== (b.status === 'in_progress')) {
+        return a.status === 'in_progress' ? -1 : 1
+      }
+      return a.dueTime.localeCompare(b.dueTime)
+    })
 
-  const upcoming = state.tasks
-    .filter((task) => task.status === 'open' && task.dueDate > today)
-    .sort(
-      (a, b) =>
-        compareIsoDate(a.dueDate, b.dueDate) ||
-        a.dueTime.localeCompare(b.dueTime),
-    )
-    .slice(0, 5)
+  const inProgressTasks = state.tasks
+    .filter((task) => getTaskDisplayStatus(task, today) === 'in_progress')
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.dueTime.localeCompare(b.dueTime))
+
+  // En yakın tarihli tamamlanmayan görev en üstte.
+  const missedTasks = state.tasks
+    .filter((task) => getTaskDisplayStatus(task, today) === 'missed')
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate) || a.dueTime.localeCompare(b.dueTime))
+
+  const inProgressCount = inProgressTasks.length
+  const missedCount = missedTasks.length
+  const statusListTasks = statusList === 'missed' ? missedTasks : statusList === 'in_progress' ? inProgressTasks : []
 
   const completedToday = state.tasks.filter(
     (task) =>
@@ -152,6 +166,11 @@ export function DashboardPage() {
               <SectionTitle
                 title="Bugün"
                 hint="Önceliğin burada"
+                aside={
+                  <span className="shrink-0 rounded-full bg-blush/40 px-3 py-1 text-xs font-semibold capitalize text-ink">
+                    {formatDayAndWeekday(now)}
+                  </span>
+                }
               />
 
               {todayTasks.length ? (
@@ -188,40 +207,17 @@ export function DashboardPage() {
             </Card>
           ) : null}
 
-          {/* Yaklaşan */}
+          {/* Haftalık çizelge */}
           {visible.upcoming ? (
             <Card>
-              <SectionTitle
-                title="Yaklaşan"
-                hint="Sıradaki birkaç şey"
+              <WeekPlanner
+                tasks={state.tasks}
+                categoriesById={categoriesById}
+                onOpenTask={(task) => {
+                  setEditing(task)
+                  setTaskOpen(true)
+                }}
               />
-
-              {upcoming.length ? (
-                <div className="divide-y divide-line/60">
-                  {upcoming.map((task) => (
-                    <TaskRow
-                      key={task.id}
-                      task={task}
-                      category={categoriesById[task.categoryId]}
-                      onToggle={() => toggleTask(task.id)}
-                      onEdit={() => {
-                        setEditing(task)
-                        setTaskOpen(true)
-                      }}
-                      onDelete={() => {
-                        if (window.confirm('Bu görevi silmek istiyor musun?')) {
-                          deleteTask(task.id)
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  title="Yakın plan yok"
-                  hint="Takvimden bir güne görev bırakabilirsin."
-                />
-              )}
             </Card>
           ) : null}
 
@@ -257,7 +253,7 @@ export function DashboardPage() {
                         state.tasks.filter(
                           (task) =>
                             task.categoryId === category.id &&
-                            task.status === 'open',
+                            task.status !== 'done',
                         ).length
                       }
                     />
@@ -321,11 +317,21 @@ export function DashboardPage() {
           {/* Tamamlanan */}
           {visible.completed ? (
             <Card>
-              <SectionTitle title="Tamamlanan" />
+              <SectionTitle title="Görev durumu" />
 
               <div className="grid grid-cols-2 gap-3">
-                <Stat label="Bugün" value={completedToday} />
-                <Stat label="Toplam" value={completedAll} />
+                <Stat label="Bugün tamamlanan" value={completedToday} />
+                <Stat
+                  label="Devam ediyor"
+                  value={inProgressCount}
+                  onClick={() => setStatusList('in_progress')}
+                />
+                <Stat
+                  label="Tamamlanmadı"
+                  value={missedCount}
+                  onClick={() => setStatusList('missed')}
+                />
+                <Stat label="Toplam tamamlanan" value={completedAll} />
               </div>
             </Card>
           ) : null}
@@ -357,6 +363,50 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {/* Devam eden / tamamlanmayan görevler listesi */}
+      <Modal
+        open={statusList !== null}
+        onClose={() => setStatusList(null)}
+        title={statusList === 'missed' ? 'Tamamlanmayan görevler' : 'Devam eden görevler'}
+      >
+        {statusList === 'missed' ? (
+          <p className="mb-3 text-xs text-muted">
+            Tarihi geçmiş ama işaretlenmemiş görevler. Yaptıklarını tikle, gerekmeyenleri silebilirsin.
+          </p>
+        ) : null}
+        {statusListTasks.length ? (
+          <div className="divide-y divide-line/60">
+            {statusListTasks.map((task) => (
+              <TaskRow
+                key={task.id}
+                task={task}
+                category={categoriesById[task.categoryId]}
+                onToggle={() => toggleTask(task.id)}
+                onEdit={() => {
+                  setStatusList(null)
+                  setEditing(task)
+                  setTaskOpen(true)
+                }}
+                onDelete={() => {
+                  if (window.confirm('Bu görevi silmek istiyor musun?')) {
+                    deleteTask(task.id)
+                  }
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title={statusList === 'missed' ? 'Hepsi tamam 🎉' : 'Devam eden görev yok'}
+            hint={
+              statusList === 'missed'
+                ? 'Tarihi geçip yapılmamış görevin kalmadı.'
+                : 'Bir görevin etiketine tıklayıp "Devam ediyor" yapabilirsin.'
+            }
+          />
+        )}
+      </Modal>
+
       {/* Görev modalı */}
       <TaskFormModal
         open={taskOpen}
@@ -385,18 +435,23 @@ export function DashboardPage() {
 function SectionTitle({
   title,
   hint,
+  aside,
 }: {
   title: string
   hint?: string
+  aside?: ReactNode
 }) {
   return (
-    <div className="mb-3">
-      <h2 className="font-display text-lg font-semibold text-ink">
-        {title}
-      </h2>
-      {hint ? (
-        <p className="text-xs text-muted">{hint}</p>
-      ) : null}
+    <div className="mb-3 flex items-start justify-between gap-3">
+      <div>
+        <h2 className="font-display text-lg font-semibold text-ink">
+          {title}
+        </h2>
+        {hint ? (
+          <p className="text-xs text-muted">{hint}</p>
+        ) : null}
+      </div>
+      {aside}
     </div>
   )
 }
@@ -404,16 +459,38 @@ function SectionTitle({
 function Stat({
   label,
   value,
+  onClick,
 }: {
   label: string
   value: number
+  onClick?: () => void
 }) {
-  return (
-    <div className="rounded-2xl bg-cream px-3 py-4 text-center">
+  const content = (
+    <>
       <p className="font-display text-2xl font-bold text-ink">
         {value}
       </p>
       <p className="text-xs text-muted">{label}</p>
-    </div>
+    </>
+  )
+
+  if (!onClick) {
+    return (
+      <div className="rounded-2xl bg-cream px-3 py-4 text-center">
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title="Listeyi görmek için tıkla"
+      className="rounded-2xl bg-cream px-3 py-4 text-center ring-1 ring-transparent transition hover:bg-cream-deep hover:ring-rose/40"
+    >
+      {content}
+      <p className="mt-1 text-[10px] font-semibold text-accent">Listeyi gör →</p>
+    </button>
   )
 }
